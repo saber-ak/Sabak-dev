@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sabak Dev — Plateforme d'apprentissage</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE AUTH (login / register)
+════════════════════════════════════════════════════════════ -->
+<div id="auth-page" class="auth-page" style="display:none">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <img src="logo.jpg" alt="Sabak Dev" style="height:70px;width:70px;object-fit:contain;border-radius:12px;margin:0 auto 0.5rem;display:block">
+      Sabak<span>Dev</span>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:1.5rem">
+      La plateforme d'apprentissage pour les devs en herbe 🚀
+    </p>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" data-tab="login">Connexion</div>
+      <div class="auth-tab" data-tab="register">Inscription</div>
+    </div>
+
+    <!-- Login -->
+    <form id="form-login" class="auth-form active" onsubmit="handleLogin(event)">
+      <div class="alert alert-error" id="login-err" style="display:none"></div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" class="form-control" placeholder="ton@email.fr" required>
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" id="login-mdp" class="form-control" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-accent" style="width:100%;justify-content:center">Se connecter</button>
+      <p style="text-align:center;margin-top:1rem;font-size:.8rem;color:var(--muted)">
+        Compte démo : <strong>marie@sabakdev.fr</strong> / <strong>password</strong>
+      </p>
+    </form>
+
+    <!-- Register -->
+    <form id="form-register" class="auth-form" onsubmit="handleRegister(event)">
+      <div class="alert alert-error" id="reg-err" style="display:none"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label>Prénom</label>
+          <input type="text" id="reg-prenom" class="form-control" placeholder="Marie" required>
+        </div>
+        <div class="form-group">
+          <label>Nom</label>
+          <input type="text" id="reg-nom" class="form-control" placeholder="Dupont" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" class="form-control" placeholder="ton@email.fr" required>
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" id="reg-mdp" class="form-control" placeholder="6 caractères minimum" required>
+      </div>
+      <button type="submit" class="btn btn-accent" style="width:100%;justify-content:center">Créer mon compte</button>
+    </form>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     APPLICATION PRINCIPALE
+════════════════════════════════════════════════════════════ -->
+<div id="app" style="display:none;flex-direction:column;min-height:100vh">
+
+  <!-- ── Navbar ────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="logo">
+      <img src="logo.jpg" alt="SBK" style="height:32px;width:32px;object-fit:contain;border-radius:6px">
+      Sabak<span>Dev</span>
+    </div>
+
+    <div class="nav-links">
+      <a href="#" data-page="dashboard" onclick="navigateTo('dashboard');return false">🏠 Accueil</a>
+      <a href="#" data-page="cours"     onclick="navigateTo('cours');return false">📚 Cours</a>
+      <a href="#" data-page="forum"     onclick="navigateTo('forum');return false">💬 Forum</a>
+      <a href="#" data-page="profil"    onclick="navigateTo('profil');return false">👤 Profil</a>
+    </div>
+
+    <div class="nav-user">
+      <div class="nav-avatar" id="nav-avatar" onclick="navigateTo('profil')">🧑</div>
+      <span id="nav-name" style="font-size:.85rem;font-weight:500;color:var(--muted)"></span>
+      <button class="nav-btn btn-ghost" onclick="logout()">Déconnexion</button>
+    </div>
+  </nav>
+
+  <!-- ── Layout ────────────────────────────────────────────── -->
+  <div class="main-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">Navigation</div>
+      <a href="#" data-page="dashboard" onclick="navigateTo('dashboard');return false">
+        <span class="sidebar-icon">🏠</span> Tableau de bord
+      </a>
+      <a href="#" data-page="cours" onclick="navigateTo('cours');return false">
+        <span class="sidebar-icon">📚</span> Cours
+      </a>
+      <a href="#" data-page="forum" onclick="navigateTo('forum');return false">
+        <span class="sidebar-icon">💬</span> Forum
+      </a>
+
+      <div class="sidebar-section">Mon espace</div>
+      <a href="#" data-page="profil" onclick="navigateTo('profil');return false">
+        <span class="sidebar-icon">👤</span> Mon profil
+      </a>
+      <a href="#" onclick="logout();return false" style="color:var(--danger) !important">
+        <span class="sidebar-icon">🚪</span> Déconnexion
+      </a>
+    </aside>
+
+    <!-- Contenu principal -->
+    <main class="content">
+
+      <!-- ═══════════════════════════════════════
+           PAGE : DASHBOARD
+      ═══════════════════════════════════════ -->
+      <div id="page-dashboard" class="page">
+        <div class="section-title">
+          🏠 Tableau de bord
+        </div>
+
+        <div class="stats-grid" id="dash-stats">
+          <div class="loader"><div class="spinner"></div></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.5rem" id="dash-bottom">
+          <div class="card">
+            <div style="font-weight:700;margin-bottom:1rem">📈 Ma progression</div>
+            <div id="dash-progress"><div class="loader"><div class="spinner"></div></div></div>
+          </div>
+          <div class="card">
+            <div style="font-weight:700;margin-bottom:1rem">🕒 Activité récente</div>
+            <div id="dash-recent"><div class="loader"><div class="spinner"></div></div></div>
+          </div>
+        </div>
+
+        <div class="card" style="background:linear-gradient(135deg,rgba(108,99,255,.15),rgba(0,212,170,.1));border-color:var(--accent)">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+            <div>
+              <div style="font-size:1.1rem;font-weight:700;margin-bottom:.3rem">Prêt à apprendre ?</div>
+              <div style="font-size:.875rem;color:var(--muted)">Explore les cours et teste tes connaissances</div>
+            </div>
+            <button class="btn btn-accent" onclick="navigateTo('cours')">Voir les cours →</button>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════
+           PAGE : COURS (liste)
+      ═══════════════════════════════════════ -->
+      <div id="page-cours" class="page">
+        <div class="cours-header">
+          <div class="section-title">📚 Cours</div>
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="cours-search" placeholder="Rechercher un cours…">
+          </div>
+        </div>
+
+        <div class="cours-filters" id="cours-filters">
+          <button class="filter-btn active">Tous</button>
+        </div>
+
+        <div id="cours-list">
+          <div class="loader"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════
+           PAGE : COURS DÉTAIL
+      ═══════════════════════════════════════ -->
+      <div id="page-cours-detail" class="page">
+        <div id="cours-detail-content">
+          <div class="loader"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════
+           PAGE : FORUM
+      ═══════════════════════════════════════ -->
+      <div id="page-forum" class="page">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+          <div class="section-title" style="margin:0">💬 Forum</div>
+          <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+            <div class="search-bar">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="forum-search" placeholder="Rechercher…">
+            </div>
+            <button class="btn btn-accent" onclick="openModal('modal-post')">+ Nouveau post</button>
+          </div>
+        </div>
+
+        <div id="forum-list" style="display:flex;flex-direction:column;gap:1rem">
+          <div class="loader"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════
+           PAGE : FORUM DÉTAIL
+      ═══════════════════════════════════════ -->
+      <div id="page-forum-detail" class="page">
+        <div id="forum-detail-content">
+          <div class="loader"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════
+           PAGE : PROFIL
+      ═══════════════════════════════════════ -->
+      <div id="page-profil" class="page">
+        <div class="section-title">👤 Mon Profil</div>
+
+        <div class="profil-header" id="profil-header-content">
+          <div class="loader"><div class="spinner"></div></div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <h2 style="font-size:1.1rem;font-weight:700">💼 Mes Projets</h2>
+          <button class="btn btn-accent btn-sm" onclick="openModal('modal-projet')">+ Ajouter</button>
+        </div>
+        <div id="projets-list">
+          <div class="loader"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+    </main>
+  </div><!-- /main-layout -->
+</div><!-- /app -->
+
+
+<!-- ════════════════════════════════════════════════════════════
+     MODALS
+════════════════════════════════════════════════════════════ -->
+
+<!-- Modal : Nouveau post forum -->
+<div class="modal-overlay" id="modal-post">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">💬 Nouveau post</span>
+      <button class="modal-close" onclick="closeModal('modal-post')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Titre</label>
+      <input type="text" id="post-titre" class="form-control" placeholder="Ta question ou sujet…">
+    </div>
+    <div class="form-group">
+      <label>Contenu</label>
+      <textarea id="post-contenu" class="form-control" rows="5" placeholder="Décris ta question en détail…"></textarea>
+    </div>
+    <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.25rem">
+      <button class="btn btn-outline" onclick="closeModal('modal-post')">Annuler</button>
+      <button class="btn btn-accent" onclick="submitPost()">Publier</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal : Ajouter projet -->
+<div class="modal-overlay" id="modal-projet">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">💼 Ajouter un projet</span>
+      <button class="modal-close" onclick="closeModal('modal-projet')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Titre du projet *</label>
+      <input type="text" id="proj-titre" class="form-control" placeholder="Mon super projet">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="proj-desc" class="form-control" rows="3" placeholder="En quoi consiste ce projet ?"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Lien GitHub</label>
+      <input type="url" id="proj-github" class="form-control" placeholder="https://github.com/…">
+    </div>
+    <div class="form-group">
+      <label>Technologies <span style="color:var(--muted);font-weight:400">(séparées par virgule)</span></label>
+      <input type="text" id="proj-tech" class="form-control" placeholder="PHP, MySQL, JavaScript…">
+    </div>
+    <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.25rem">
+      <button class="btn btn-outline" onclick="closeModal('modal-projet')">Annuler</button>
+      <button class="btn btn-accent" onclick="submitProjet()">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal : Modifier profil -->
+<div class="modal-overlay" id="modal-edit-profil">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">✏️ Modifier mon profil</span>
+      <button class="modal-close" onclick="closeModal('modal-edit-profil')">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+      <div class="form-group">
+        <label>Prénom</label>
+        <input type="text" id="edit-prenom" class="form-control">
+      </div>
+      <div class="form-group">
+        <label>Nom</label>
+        <input type="text" id="edit-nom" class="form-control">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Avatar (emoji)</label>
+      <input type="text" id="edit-avatar" class="form-control" placeholder="🧑" maxlength="5">
+    </div>
+    <div class="form-group">
+      <label>Bio</label>
+      <textarea id="edit-bio" class="form-control" rows="3" placeholder="Quelques mots sur toi…"></textarea>
+    </div>
+    <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.25rem">
+      <button class="btn btn-outline" onclick="closeModal('modal-edit-profil')">Annuler</button>
+      <button class="btn btn-accent" onclick="submitEditProfil()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
